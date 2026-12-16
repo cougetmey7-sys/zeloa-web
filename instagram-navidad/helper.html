@@ -1,4 +1,4 @@
 <!DOCTYPE html><html><body><p id="s">cargando…</p><script>
 (async()=>{const n=['1-papa-noel','2-ideas','3-court-azul','4-duende','5-pantufla'];let k=0;
-for(const f of n){const r=await fetch(f+'.jpg');const b=await r.arrayBuffer();window.opener&&window.opener.postMessage({zname:f,buf:b},'https://www.instagram.com',[b]);k++;document.getElementById('s').textContent=k+' enviadas';}
+for(const f of n){const r=await fetch('https://raw.githubusercontent.com/cougetmey7-sys/zeloa-web/claude/project-thread-ny4b8r/instagram-navidad/'+f+'.jpg');const b=await r.arrayBuffer();window.opener&&window.opener.postMessage({zname:f,buf:b},'https://www.instagram.com',[b]);k++;document.getElementById('s').textContent=k+' enviadas';}
 })();</script></body></html>
