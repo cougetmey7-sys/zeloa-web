@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zelöa — Zapatillas</title>
+<title>Zelöa Store</title>
 <meta name="claude:search" content="Sitio web de Zelöa (Zeloa), una marca de zapatillas urbanas y pantuflas. Arriba, un selector de modelos con cada zapatilla grande sobre fondo blanco y el nombre gigante detrás; abajo, un catálogo con todos los modelos, filtros por talle y un botón para pedir por WhatsApp. Incluye un panel para editar los precios de cada modelo. Estilo tienda online luminosa, tipo vitrina de sneakers.">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -412,7 +412,7 @@ const setTexts = m=>{
   $('kind').textContent=m.p?'PANTUFLAS':'ZAPATILLAS';
   $('avatar').src='img/'+m.id+'-t.webp';
   $('heroBuy').href=waLink(m);
-  document.title=m.n+' — Zelöa';
+  document.title=m.n+' — Zelöa Store';
 };
 const setTheme = m=>{root.style.setProperty('--ac',m.ac)};
 const markThumb = i=>{
@@ -444,7 +444,7 @@ function go(i,user){
   // textos
   [['num',String(i+1).padStart(2,'0')],['pname',m.n],['pcol',m.c],['ptal',talles(m)],['pprice',precio(m)||'Consultar']].forEach(([id,t])=>slideText($(id),t));
   $('kind').textContent=m.p?'PANTUFLAS':'ZAPATILLAS';
-  $('avatar').src='img/'+m.id+'-t.webp'; $('heroBuy').href=waLink(m); document.title=m.n+' — Zelöa';
+  $('avatar').src='img/'+m.id+'-t.webp'; $('heroBuy').href=waLink(m); document.title=m.n+' — Zelöa Store';
   // nombre gigante
   const tk=++token, chs=[...giant.querySelectorAll('.ch')];
   let last;
