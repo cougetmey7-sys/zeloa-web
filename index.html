@@ -182,6 +182,9 @@ a{color:inherit}
 .sz button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;padding:0}
 .sz button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
 .sz .na{font-size:14px;color:var(--sub)}
+.sz button.out{color:#b9aea4;border-style:dashed;background:#faf7f3;text-decoration:line-through;cursor:not-allowed}
+.card.agot .pic img{opacity:.45}
+.price .agot{color:#b3261e;font-weight:600}
 .price{font-weight:700;margin:auto 0 12px;font-size:15px}
 .price span{color:var(--sub);font-weight:500}
 .buy{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:var(--wa);color:#fff;text-decoration:none;font-weight:700}
@@ -384,6 +387,11 @@ const PRECIOS = {
 };
 const API = /github\.io$/.test(location.hostname) ? 'https://zeloa-store.up.railway.app' : '';
 let sheet={};
+let stk={};
+// Stock que carga Zoe en el panel. null = sin cargar (se muestra como siempre).
+const stockDe=(m,s)=>{const o=stk[m.id];if(!o)return null;const v=o[m.t?String(s):'u'];return typeof v==='number'?v:null};
+const tallesDe=m=>m.t?[...Array(m.t[1]-m.t[0]+1)].map((_,k)=>m.t[0]+k):['u'];
+const agotado=m=>{const v=tallesDe(m).map(s=>stockDe(m,s));return v.every(x=>x===0)};
 let local={};
 const priceOf = m=>{const v=(local[m.id]||sheet[m.id]||PRECIOS[m.id]||'');return String(v).replace(/\D/g,'')};
 const precio = m=>{const v=priceOf(m);return v?'$ '+Number(v).toLocaleString('es-AR'):''};
@@ -533,17 +541,19 @@ const picked={};
 $('types').innerHTML=types.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${k===fType}">${l}</button>`).join('');
 $('sizes').innerHTML=[...Array(10)].map((_,k)=>`<button class="chip" data-s="${34+k}" aria-pressed="false">${34+k}</button>`).join('');
 const render=()=>{
-  const list=M.filter(m=>(fType==='all'||(fType==='p')===!!m.p)&&(!fSize||(m.t&&fSize>=m.t[0]&&fSize<=m.t[1])));
+  const list=M.filter(m=>(fType==='all'||(fType==='p')===!!m.p)&&(!fSize||(m.t&&fSize>=m.t[0]&&fSize<=m.t[1]&&stockDe(m,fSize)!==0)));
   $('count').textContent=list.length+(list.length===1?' modelo':' modelos');
   $('grid').innerHTML=list.length?list.map(m=>{
+    if(picked[m.id]&&stockDe(m,picked[m.id])===0)picked[m.id]=null;
     const sel=picked[m.id]||(fSize&&m.t?fSize:null);
-    const sizes=m.t?[...Array(m.t[1]-m.t[0]+1)].map((_,k)=>m.t[0]+k).map(s=>`<button data-m="${m.id}" data-t="${s}" aria-pressed="${s===sel}" aria-label="Talle ${s}">${s}</button>`).join(''):'<span class="na">Talles a confirmar</span>';
-    return `<article class="card" style="--c:${m.ac}">
+    const ag=agotado(m);
+    const sizes=m.t?[...Array(m.t[1]-m.t[0]+1)].map((_,k)=>m.t[0]+k).map(s=>stockDe(m,s)===0?`<button class="out" disabled aria-label="Talle ${s}, sin stock" title="Sin stock">${s}</button>`:`<button data-m="${m.id}" data-t="${s}" aria-pressed="${s===sel}" aria-label="Talle ${s}">${s}</button>`).join(''):'<span class="na">Talles a confirmar</span>';
+    return `<article class="card${ag?' agot':''}" style="--c:${m.ac}">
       <div class="pic"><img src="img/${m.id}-t.webp" alt="${esc(m.n)}, ${esc(m.c)}" loading="lazy"></div>
       <h3>${esc(m.n)}</h3><p class="col">${esc(m.c)}${m.t?' · Talles '+m.t[0]+' al '+m.t[1]:''}</p>
       <div class="sz">${sizes}</div>
-      <p class="price">${precio(m)?esc(precio(m)):'Precio <span>a consultar</span>'}</p>
-      <a class="buy" href="${waLink(m,sel)}" target="_blank" rel="noopener" data-buy="${m.id}"><svg><use href="#waI"/></svg>Pedir por WhatsApp</a>
+      <p class="price">${ag?'<span class="agot">Sin stock por ahora</span>':precio(m)?esc(precio(m)):'Precio <span>a consultar</span>'}</p>
+      <a class="buy" href="${waLink(m,sel)}" target="_blank" rel="noopener" data-buy="${m.id}"><svg><use href="#waI"/></svg>${ag?'Consultar por WhatsApp':'Pedir por WhatsApp'}</a>
     </article>`}).join(''):'<p class="empty">No hay modelos en ese talle por ahora.</p>';
 };
 $('types').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;fType=b.dataset.k;$('types').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render()};
@@ -581,6 +591,10 @@ addEventListener('hashchange',route); route();
 fetch(API+'/api/precios?t='+Date.now())
   .then(r=>r.ok?r.json():Promise.reject())
   .then(p=>{sheet=p||{};render(); setTexts(H[cur]);})
+  .catch(()=>{});
+fetch(API+'/api/stock?t='+Date.now())
+  .then(r=>r.ok?r.json():Promise.reject())
+  .then(s=>{stk=s||{};render();})
   .catch(()=>{});
 render();
 }
