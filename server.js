@@ -11,7 +11,7 @@ const FILE = path.join(fs.existsSync(DATA_DIR) ? DATA_DIR : ROOT, 'precios.json'
 const PASSWORD = process.env.ADMIN_PASSWORD || '';
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 
 const readPrices = () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch (e) { return {}; } };
 const writePrices = (p) => { fs.writeFileSync(FILE + '.tmp', JSON.stringify(p, null, 1)); fs.renameSync(FILE + '.tmp', FILE); };

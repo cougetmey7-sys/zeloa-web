@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Precios — Zelöa Store</title>
+<link rel="manifest" href="/admin.webmanifest">
+<meta name="theme-color" content="#3a2820">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zelöa Precios">
+<link rel="apple-touch-icon" href="/img/app-180.png">
+<link rel="icon" href="/img/app-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap" rel="stylesheet">
@@ -141,6 +147,7 @@ $('salir').onclick=()=>{sessionStorage.removeItem('zeloa-clave');location.reload
 $('ver').onclick=()=>open('./','_blank');
 addEventListener('beforeunload',e=>{if(!$('guardar').disabled){e.preventDefault();e.returnValue=''}});
 
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 if(clave){post('api/login',{clave}).then(abrirPanel).catch(()=>{sessionStorage.removeItem('zeloa-clave')})}
 </script>
 </body>
