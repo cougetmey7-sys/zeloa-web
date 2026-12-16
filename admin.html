@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Precios — Zelöa Store</title>
+<title>Panel — Zelöa Store</title>
 <link rel="manifest" href="/admin.webmanifest">
 <meta name="theme-color" content="#3a2820">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Zelöa Precios">
+<meta name="apple-mobile-web-app-title" content="Zelöa Panel">
 <link rel="apple-touch-icon" href="/img/app-180.png">
 <link rel="icon" href="/img/app-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,13 +51,49 @@ input{font:inherit;color:var(--choc)}
 .bar .state.err{color:var(--err)}
 @media(max-width:520px){.row{grid-template-columns:52px 1fr;}.row img{width:52px;height:40px}.row label{grid-column:1/-1}.bar{flex-direction:column;gap:6px}.bar .state{text-align:center}}
 [hidden]{display:none!important}
+.tabs{display:flex;gap:6px;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;position:sticky;top:67px;z-index:4;justify-content:center}
+.tabs button{font:inherit;font-size:15px;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--choc);border-bottom-color:var(--choc)}
+.srow{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.srow.changed{border-color:var(--choc);box-shadow:0 0 0 1px var(--choc)}
+.srow .top{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center}
+.srow .top img{width:64px;height:48px;object-fit:contain}
+.srow b{display:block;font-size:15px}
+.srow .top span{display:block;font-size:13px;color:var(--muted)}
+.srow .tot.cero{color:var(--err);font-weight:600}
+.vendi{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:999px;padding:10px 18px;background:var(--choc);color:#fff;cursor:pointer}
+.vendi:disabled{opacity:.35}
+.tal{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:10px}
+.tal label{display:flex;flex-direction:column;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:4px 2px 2px;font-size:12px;color:var(--muted)}
+.tal label:focus-within{border-color:var(--choc)}
+.tal label.cero{background:#fbeceb;border-color:#efc9c6}
+.tal input{border:0;width:100%;font-size:18px;font-weight:600;padding:4px 0;background:none;text-align:center}
+.tal input:focus{outline:none}
+.sheet{margin:auto;border:0;border-radius:20px;padding:22px 18px;width:min(92vw,420px);color:var(--choc)}
+.sheet::backdrop{background:rgba(58,40,32,.45)}
+.sheet h2{font-size:18px;margin-bottom:4px}
+.sheet p{color:var(--muted);font-size:14px;margin-bottom:14px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-bottom:14px}
+.pick button{font:inherit;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 4px;cursor:pointer;color:var(--choc)}
+.pick button b{display:block;font-size:20px}
+.pick button span{font-size:12px;color:var(--muted)}
+.pick button:disabled{opacity:.35;cursor:default}
+.ghost{font:inherit;font-size:15px;background:none;border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;color:var(--choc);cursor:pointer}
+.venta{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px}
+.venta img{width:52px;height:40px;object-fit:contain}
+.venta span{display:block;font-size:13px;color:var(--muted)}
+.venta time{font-size:13px;color:var(--muted);text-align:right}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--choc);color:#fff;border-radius:14px;padding:12px 16px;display:flex;gap:14px;align-items:center;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:20;max-width:92vw}
+.toast button{font:inherit;font-weight:700;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}
+@media(max-width:520px){.srow .top{grid-template-columns:52px 1fr}.srow .top img{width:52px;height:40px}.vendi{grid-column:1/-1}}
 </style>
 </head>
 <body>
 
 <section id="loginView" class="login">
   <img src="img/logo-chocolate.png" alt="Zelöa Store">
-  <p>Panel de precios. Ingresá la clave para cargar o cambiar los precios de la web.</p>
+  <p>Panel de Zelöa. Ingresá la clave para cargar precios y stock, y anotar las ventas.</p>
   <form id="loginForm">
     <input id="clave" type="password" autocomplete="current-password" placeholder="Clave" aria-label="Clave" required>
     <button class="btn" id="loginBtn">Entrar</button>
@@ -68,27 +104,50 @@ input{font:inherit;color:var(--choc)}
 <div id="panel" hidden>
   <header>
     <img src="img/logo-chocolate.png" alt="Zelöa Store">
-    <h1>Precios</h1>
+    <h1>Panel</h1>
     <button id="ver">Ver la web</button>
     <button id="salir">Salir</button>
   </header>
-  <main>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-v="precios" aria-selected="true">Precios</button>
+    <button role="tab" data-v="stock" aria-selected="false">Stock</button>
+    <button role="tab" data-v="ventas" aria-selected="false">Ventas</button>
+  </nav>
+  <main id="vPrecios">
     <p class="intro">Escribí el precio de cada modelo, solo números (por ejemplo 45000). Si lo dejás vacío, en la web aparece «Precio a consultar». Cuando termines, tocá <b>Guardar precios</b>: la web se actualiza al instante.</p>
     <input class="search" id="buscar" type="search" placeholder="Buscar modelo…" aria-label="Buscar modelo">
     <div id="lista"></div>
   </main>
+  <main id="vStock" hidden>
+    <p class="intro">Cargá cuántos pares tenés de cada talle y tocá <b>Guardar stock</b>. Cuando vendas, tocá <b>Vendí</b> en el modelo y elegí el talle: se descuenta solo. En la web, un talle en 0 aparece como «sin stock». Si dejás un modelo vacío, la web lo muestra como siempre.</p>
+    <input class="search" id="buscarS" type="search" placeholder="Buscar modelo…" aria-label="Buscar modelo">
+    <div id="listaS"></div>
+  </main>
+  <main id="vVentas" hidden>
+    <p class="intro">Las últimas ventas que anotaste con el botón <b>Vendí</b>.</p>
+    <div id="listaV"></div>
+  </main>
   <div class="bar">
     <span class="state" id="estado" role="status">Sin cambios</span>
     <button class="btn" id="guardar" disabled>Guardar precios</button>
+    <button class="btn" id="guardarS" disabled hidden>Guardar stock</button>
   </div>
 </div>
+
+<dialog class="sheet" id="sheet">
+  <h2 id="shT">Vendí</h2>
+  <p id="shP">Elegí el talle que vendiste.</p>
+  <div class="pick" id="pick"></div>
+  <button class="ghost" id="shX">Cancelar</button>
+</dialog>
+<div class="toast" id="toast" role="status" hidden><span id="toastT"></span><button id="toastU">Deshacer</button></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>v?Number(v).toLocaleString('es-AR'):'';
 let clave=sessionStorage.getItem('zeloa-clave')||'';
-let modelos=[], guardados={};
+let modelos=[], guardados={}, stock={}, vista='precios';
 
 async function post(url,data){
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
@@ -101,7 +160,9 @@ async function post(url,data){
 async function cargarModelos(){
   const html=await (await fetch('./?m='+Date.now())).text();
   const re=/\{id:'(\d{2})',n:'([^']*)',c:'([^']*)'[^}]*?\}/g; let m; const out=[];
-  while((m=re.exec(html))){out.push({id:m[1],n:m[2],c:m[3],p:/p:1/.test(m[0])})}
+  while((m=re.exec(html))){const t=/t:\[(\d+),(\d+)\]/.exec(m[0]);
+    const tal=t?Array.from({length:t[2]-t[1]+1},(_,k)=>String(+t[1]+k)):['u'];
+    out.push({id:m[1],n:m[2],c:m[3],p:/p:1/.test(m[0]),tal})}
   return out;
 }
 
@@ -119,13 +180,13 @@ function pintar(){
 const valores=()=>{const o={};document.querySelectorAll('#lista input').forEach(i=>{const v=i.value.replace(/\D/g,'');if(v)o[i.dataset.id]=v});return o};
 function marcar(){
   let n=0;document.querySelectorAll('#lista input').forEach(i=>{const ch=i.value.replace(/\D/g,'')!==(guardados[i.dataset.id]||'');i.closest('.row').classList.toggle('changed',ch);if(ch)n++});
-  $('guardar').disabled=!n;$('estado').className='state';$('estado').textContent=n?(n===1?'1 cambio sin guardar':n+' cambios sin guardar'):'Sin cambios';
+  $('guardar').disabled=!n;if(vista!=='precios')return;$('estado').className='state';$('estado').textContent=n?(n===1?'1 cambio sin guardar':n+' cambios sin guardar'):'Sin cambios';
 }
 
 async function abrirPanel(){
   $('loginView').hidden=true;$('panel').hidden=false;
-  [modelos,guardados]=await Promise.all([cargarModelos(),fetch('api/precios?t='+Date.now()).then(r=>r.json()).catch(()=>({}))]);
-  pintar();marcar();
+  [modelos,guardados,stock]=await Promise.all([cargarModelos(),fetch('api/precios?t='+Date.now()).then(r=>r.json()).catch(()=>({})),fetch('api/stock?t='+Date.now()).then(r=>r.json()).catch(()=>({}))]);
+  pintar();marcar();pintarS();marcarS();
 }
 
 $('loginForm').onsubmit=async e=>{
@@ -145,7 +206,87 @@ $('guardar').onclick=async()=>{
 };
 $('salir').onclick=()=>{sessionStorage.removeItem('zeloa-clave');location.reload()};
 $('ver').onclick=()=>open('./','_blank');
-addEventListener('beforeunload',e=>{if(!$('guardar').disabled){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(!$('guardar').disabled||!$('guardarS').disabled){e.preventDefault();e.returnValue=''}});
+
+// ===== Pestañas =====
+document.querySelector('.tabs').onclick=e=>{
+  const b=e.target.closest('[data-v]');if(!b)return;vista=b.dataset.v;
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $('vPrecios').hidden=vista!=='precios';$('vStock').hidden=vista!=='stock';$('vVentas').hidden=vista!=='ventas';
+  $('guardar').hidden=vista!=='precios';$('guardarS').hidden=vista!=='stock';
+  document.querySelector('.bar').hidden=vista==='ventas';
+  if(vista==='precios')marcar();if(vista==='stock')marcarS();if(vista==='ventas')cargarVentas();
+  scrollTo(0,0);
+};
+
+// ===== Stock =====
+const nomT=t=>t==='u'?'Pares':'T. '+t;
+const cant=(id,t)=>stock[id]&&typeof stock[id][t]==='number'?stock[id][t]:null;
+const total=m=>{let s=0,any=false;m.tal.forEach(t=>{const v=cant(m.id,t);if(v!==null){s+=v;any=true}});return any?s:null};
+const totTxt=m=>{const s=total(m);return s===null?'Stock sin cargar':s===0?'Sin stock':s===1?'1 par':s+' pares'};
+function pintarS(){
+  const q=$('buscarS').value.trim().toLowerCase();
+  const fila=m=>`<div class="srow" data-id="${m.id}" ${q&&!(m.n+' '+m.c).toLowerCase().includes(q)?'hidden':''}>
+    <div class="top"><img src="img/${m.id}-t.webp" alt="">
+      <div><b>${esc(m.n)}</b><span class="tot ${total(m)===0?'cero':''}">${totTxt(m)} · Z${m.id}</span></div>
+      <button class="vendi" data-vendi="${m.id}" ${total(m)?'':'disabled'}>Vendí</button></div>
+    <div class="tal">${m.tal.map(t=>{const v=cant(m.id,t);return `<label class="${v===0?'cero':''}">${nomT(t)}<input inputmode="numeric" data-id="${m.id}" data-t="${t}" value="${v===null?'':v}" placeholder="–" aria-label="${esc(m.n)}, ${t==='u'?'pares':'talle '+t}"></label>`}).join('')}</div>
+  </div>`;
+  const z=modelos.filter(m=>!m.p), p=modelos.filter(m=>m.p);
+  $('listaS').innerHTML=`<div class="group">Zapatillas</div>${z.map(fila).join('')}${p.length?`<div class="group">Pantuflas</div>${p.map(fila).join('')}`:''}`;
+}
+const valoresS=()=>{const o={};document.querySelectorAll('#listaS input').forEach(i=>{if(i.value==='')return;(o[i.dataset.id]=o[i.dataset.id]||{})[i.dataset.t]=+i.value});return o};
+function marcarS(){
+  let n=0;document.querySelectorAll('#listaS .srow').forEach(r=>{let ch=false;r.querySelectorAll('input').forEach(i=>{const v=cant(i.dataset.id,i.dataset.t);if(i.value!==(v===null?'':String(v)))ch=true});r.classList.toggle('changed',ch);if(ch)n++});
+  $('guardarS').disabled=!n;if(vista!=='stock')return;
+  $('estado').className='state';$('estado').textContent=n?(n===1?'1 modelo sin guardar':n+' modelos sin guardar'):'Sin cambios';
+}
+$('listaS').addEventListener('input',e=>{const i=e.target;if(i.tagName!=='INPUT')return;i.value=i.value.replace(/\D/g,'').slice(0,4);marcarS()});
+$('buscarS').addEventListener('input',()=>{const q=$('buscarS').value.trim().toLowerCase();document.querySelectorAll('#listaS .srow').forEach(r=>{const m=modelos.find(x=>x.id===r.dataset.id);r.hidden=q&&!(m.n+' '+m.c).toLowerCase().includes(q)})});
+$('guardarS').onclick=async()=>{
+  $('guardarS').disabled=true;$('estado').className='state';$('estado').textContent='Guardando…';
+  try{const j=await post('api/stock',{clave,stock:valoresS()});stock=j.stock;pintarS();marcarS();$('estado').className='state ok';$('estado').textContent='✓ Stock guardado'}
+  catch(err){$('estado').className='state err';$('estado').textContent=err.message;$('guardarS').disabled=false}
+};
+// Vendí
+let vendiendo=null, ultima=null, tt;
+$('listaS').addEventListener('click',e=>{
+  const b=e.target.closest('[data-vendi]');if(!b)return;
+  const m=modelos.find(x=>x.id===b.dataset.vendi);vendiendo=m;
+  if(m.tal.length===1){vender(m,m.tal[0]);return}
+  $('shT').textContent='Vendí: '+m.n;$('shP').textContent='Elegí el talle que vendiste. Se descuenta 1 par.';
+  $('pick').innerHTML=m.tal.map(t=>{const v=cant(m.id,t);return `<button data-t="${t}" ${v===0?'disabled':''}><b>${t}</b><span>${v===null?'sin cargar':v===1?'queda 1':'quedan '+v}</span></button>`}).join('');
+  $('sheet').showModal();
+});
+$('pick').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||!vendiendo)return;$('sheet').close();vender(vendiendo,b.dataset.t)};
+$('shX').onclick=()=>$('sheet').close();
+function aplicar(id,t,v){
+  // Actualiza el stock guardado y la casilla sin tocar otros cambios sin guardar
+  stock=v; const i=document.querySelector(`#listaS input[data-id="${id}"][data-t="${t}"]`);
+  const val=cant(id,t);if(i){i.value=val===null?'':val;i.closest('label').classList.toggle('cero',val===0)}
+  const m=modelos.find(x=>x.id===id),r=document.querySelector(`#listaS .srow[data-id="${id}"]`);
+  if(r){const tot=r.querySelector('.tot');tot.textContent=totTxt(m)+' · Z'+id;tot.classList.toggle('cero',total(m)===0);r.querySelector('.vendi').disabled=!total(m)}
+  marcarS();
+}
+function toast(txt,undo){$('toastT').textContent=txt;$('toastU').hidden=!undo;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true;ultima=null},8000)}
+async function vender(m,t){
+  try{const j=await post('api/vendi',{clave,id:m.id,talle:t});aplicar(m.id,t,j.stock);ultima={m,t};
+    toast(`Vendido: ${m.n}${t==='u'?'':' talle '+t}.`+(j.quedan===null||j.quedan===undefined?'':j.quedan===1?' Queda 1.':` Quedan ${j.quedan}.`),true)}
+  catch(err){toast(err.message,false)}
+}
+$('toastU').onclick=async()=>{
+  if(!ultima)return;const {m,t}=ultima;ultima=null;
+  try{const j=await post('api/vendi',{clave,id:m.id,talle:t,deshacer:true});aplicar(m.id,t,j.stock);toast('Listo, venta deshecha.',false)}
+  catch(err){toast(err.message,false)}
+};
+// Ventas
+async function cargarVentas(){
+  $('listaV').innerHTML='<p class="empty">Cargando…</p>';
+  try{const j=await post('api/ventas',{clave});
+    $('listaV').innerHTML=j.ventas.length?j.ventas.map(v=>{const m=modelos.find(x=>x.id===v.id)||{n:'Z'+v.id};const d=new Date(v.fecha);
+      return `<div class="venta"><img src="img/${v.id}-t.webp" alt=""><div><b>${esc(m.n)}</b><span>${v.talle==='u'?'1 par':'Talle '+v.talle}</span></div><time>${d.toLocaleDateString('es-AR',{day:'numeric',month:'short'})}<br>${d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</time></div>`}).join(''):'<p class="empty">Todavía no anotaste ventas.</p>'}
+  catch(err){$('listaV').innerHTML=`<p class="empty">${esc(err.message)}</p>`}
+}
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 if(clave){post('api/login',{clave}).then(abrirPanel).catch(()=>{sessionStorage.removeItem('zeloa-clave')})}

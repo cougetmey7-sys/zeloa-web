@@ -1,6 +1,6 @@
 {
-  "name": "Precios Zelöa Store",
-  "short_name": "Zelöa Precios",
+  "name": "Panel Zelöa Store",
+  "short_name": "Zelöa Panel",
   "start_url": "/admin",
   "scope": "/",
   "display": "standalone",
