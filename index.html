@@ -382,7 +382,7 @@ const PRECIOS = {
  '10':'', '11':'', '12':'', '13':'', '14':'', '15':'', '16':'', '17':'', '18':'', '19':'',
  '20':'', '21':'', '22':'', '23':'', '24':''
 };
-const API = /github\.io$/.test(location.hostname) ? 'https://__RAILWAY__' : '';
+const API = /github\.io$/.test(location.hostname) ? 'https://web-production-9b4ba432.up.railway.app' : '';
 let sheet={};
 let local={};
 const priceOf = m=>{const v=(local[m.id]||sheet[m.id]||PRECIOS[m.id]||'');return String(v).replace(/\D/g,'')};
