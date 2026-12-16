@@ -1,0 +1,9 @@
+{
+  "name": "zeloa-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web de Zelöa Store con panel de precios",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

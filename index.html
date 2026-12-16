@@ -375,16 +375,16 @@ const M = [
  {id:'01',n:'Pantufla Campeones',c:'Negra con escudo bordado',t:null,ac:'#C9A227',p:1,h:1},
 ];
 // ===== PRECIOS =====
-// Los precios se leen de la planilla de Google "Zelöa – Precios de la web" (columna Precio).
-// Si la planilla no se puede leer, se usan los de acá abajo. Vacío = "Consultar".
+// Los precios los carga Zoe en el panel /admin (con clave) y se leen de /api/precios.
+// Si el panel no responde, se usan los de acá abajo. Vacío = "Consultar".
 const PRECIOS = {
  '00':'', '01':'', '02':'', '03':'', '04':'', '05':'', '06':'', '07':'', '08':'', '09':'',
  '10':'', '11':'', '12':'', '13':'', '14':'', '15':'', '16':'', '17':'', '18':'', '19':'',
  '20':'', '21':'', '22':'', '23':'', '24':''
 };
-const SHEET_ID = '17qXVGSp1Py6az7GEUTiTpLGYtxOQoGe0imzy1tYYUDw';
+const API = /github\.io$/.test(location.hostname) ? 'https://__RAILWAY__' : '';
 let sheet={};
-let local={}; try{local=JSON.parse(localStorage.getItem('zeloa-precios')||'{}')}catch(e){}
+let local={};
 const priceOf = m=>{const v=(local[m.id]||sheet[m.id]||PRECIOS[m.id]||'');return String(v).replace(/\D/g,'')};
 const precio = m=>{const v=priceOf(m);return v?'$ '+Number(v).toLocaleString('es-AR'):''};
 const H = M.filter(m=>m.h);
@@ -577,13 +577,10 @@ $('edCopy').onclick=async()=>{
 };
 const route=()=>{if(location.hash==='#editar')openEd()};
 addEventListener('hashchange',route); route();
-// ===== Precios desde la planilla de Google =====
-const parseCSV=t=>{const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows};
-fetch('https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&t='+Date.now())
-  .then(r=>r.ok?r.text():Promise.reject())
-  .then(t=>{const rows=parseCSV(t);const h=rows[0].map(x=>x.trim().toLowerCase());const ci=h.indexOf('codigo'),pi=h.indexOf('precio');
-    rows.slice(1).forEach(r=>{const id=(r[ci]||'').replace(/\D/g,'').padStart(2,'0');const v=(r[pi]||'').split(/[,]/)[0].replace(/\D/g,'');if(id&&v)sheet[id]=v});
-    render(); setTexts(H[cur]);})
+// ===== Precios desde el panel de Zoe =====
+fetch(API+'/api/precios?t='+Date.now())
+  .then(r=>r.ok?r.json():Promise.reject())
+  .then(p=>{sheet=p||{};render(); setTexts(H[cur]);})
   .catch(()=>{});
 render();
 }

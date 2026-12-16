@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Precios — Zelöa Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--choc:#3a2820;--arena:#e9dccb;--arena2:#f5eee5;--line:#e4d8c8;--muted:#7a6a5e;--ok:#2f7d4f;--err:#b3261e}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Schibsted Grotesk',system-ui,sans-serif;background:var(--arena2);color:var(--choc);min-height:100vh}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
+header img{height:38px}
+header h1{font-size:17px;font-weight:700;flex:1}
+header button{font:inherit;font-size:14px;background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--choc);cursor:pointer}
+main{max-width:720px;margin:0 auto;padding:22px 16px 120px}
+.login{max-width:380px;margin:12vh auto 0;background:#fff;border-radius:20px;padding:32px 26px;text-align:center;box-shadow:0 10px 40px rgba(58,40,32,.08)}
+.login img{height:64px;margin-bottom:18px}
+.login p{color:var(--muted);margin-bottom:18px;line-height:1.45}
+input{font:inherit;color:var(--choc)}
+.login input{width:100%;font-size:18px;padding:13px 16px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:12px;text-align:center}
+.login input:focus,.row input:focus{outline:none;border-color:var(--choc)}
+.btn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:12px;padding:14px 20px;background:var(--choc);color:#fff;cursor:pointer;width:100%}
+.btn:disabled{opacity:.5}
+.msg{min-height:22px;margin-top:10px;font-size:14px}
+.msg.err{color:var(--err)}
+.intro{color:var(--muted);line-height:1.5;margin-bottom:16px}
+.search{width:100%;font-size:16px;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:14px;background:#fff}
+.group{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:22px 4px 8px}
+.row{display:grid;grid-template-columns:64px 1fr 150px;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.row.changed{border-color:var(--choc);box-shadow:0 0 0 1px var(--choc)}
+.row img{width:64px;height:48px;object-fit:contain}
+.row b{display:block;font-size:15px}
+.row span{display:block;font-size:13px;color:var(--muted)}
+.row label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:#fff}
+.row label:focus-within{border-color:var(--choc)}
+.row input{border:0;width:100%;font-size:17px;padding:10px 0;background:none;text-align:right}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:center}
+.bar .btn{max-width:420px}
+.bar .state{font-size:14px;color:var(--muted);min-width:140px}
+.bar .state.ok{color:var(--ok)}
+.bar .state.err{color:var(--err)}
+@media(max-width:520px){.row{grid-template-columns:52px 1fr;}.row img{width:52px;height:40px}.row label{grid-column:1/-1}.bar{flex-direction:column;gap:6px}.bar .state{text-align:center}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<section id="loginView" class="login">
+  <img src="img/logo-chocolate.png" alt="Zelöa Store">
+  <p>Panel de precios. Ingresá la clave para cargar o cambiar los precios de la web.</p>
+  <form id="loginForm">
+    <input id="clave" type="password" autocomplete="current-password" placeholder="Clave" aria-label="Clave" required>
+    <button class="btn" id="loginBtn">Entrar</button>
+    <div class="msg" id="loginMsg" role="alert"></div>
+  </form>
+</section>
+
+<div id="panel" hidden>
+  <header>
+    <img src="img/logo-chocolate.png" alt="Zelöa Store">
+    <h1>Precios</h1>
+    <button id="ver">Ver la web</button>
+    <button id="salir">Salir</button>
+  </header>
+  <main>
+    <p class="intro">Escribí el precio de cada modelo, solo números (por ejemplo 45000). Si lo dejás vacío, en la web aparece «Precio a consultar». Cuando termines, tocá <b>Guardar precios</b>: la web se actualiza al instante.</p>
+    <input class="search" id="buscar" type="search" placeholder="Buscar modelo…" aria-label="Buscar modelo">
+    <div id="lista"></div>
+  </main>
+  <div class="bar">
+    <span class="state" id="estado" role="status">Sin cambios</span>
+    <button class="btn" id="guardar" disabled>Guardar precios</button>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>v?Number(v).toLocaleString('es-AR'):'';
+let clave=sessionStorage.getItem('zeloa-clave')||'';
+let modelos=[], guardados={};
+
+async function post(url,data){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error||'No se pudo conectar.');
+  return j;
+}
+
+// La lista de modelos sale de la propia web, así siempre coincide.
+async function cargarModelos(){
+  const html=await (await fetch('./?m='+Date.now())).text();
+  const re=/\{id:'(\d{2})',n:'([^']*)',c:'([^']*)'[^}]*?\}/g; let m; const out=[];
+  while((m=re.exec(html))){out.push({id:m[1],n:m[2],c:m[3],p:/p:1/.test(m[0])})}
+  return out;
+}
+
+function pintar(){
+  const q=$('buscar').value.trim().toLowerCase();
+  const fila=m=>`<div class="row" data-id="${m.id}" ${q&&!(m.n+' '+m.c).toLowerCase().includes(q)?'hidden':''}>
+    <img src="img/${m.id}-t.webp" alt="">
+    <div><b>${esc(m.n)}</b><span>${esc(m.c)} · Z${m.id}</span></div>
+    <label>$<input inputmode="numeric" data-id="${m.id}" value="${fmt(guardados[m.id])}" placeholder="A consultar" aria-label="Precio de ${esc(m.n)}"></label>
+  </div>`;
+  const z=modelos.filter(m=>!m.p), p=modelos.filter(m=>m.p);
+  $('lista').innerHTML=`<div class="group">Zapatillas</div>${z.map(fila).join('')}${p.length?`<div class="group">Pantuflas</div>${p.map(fila).join('')}`:''}`;
+}
+
+const valores=()=>{const o={};document.querySelectorAll('#lista input').forEach(i=>{const v=i.value.replace(/\D/g,'');if(v)o[i.dataset.id]=v});return o};
+function marcar(){
+  let n=0;document.querySelectorAll('#lista input').forEach(i=>{const ch=i.value.replace(/\D/g,'')!==(guardados[i.dataset.id]||'');i.closest('.row').classList.toggle('changed',ch);if(ch)n++});
+  $('guardar').disabled=!n;$('estado').className='state';$('estado').textContent=n?(n===1?'1 cambio sin guardar':n+' cambios sin guardar'):'Sin cambios';
+}
+
+async function abrirPanel(){
+  $('loginView').hidden=true;$('panel').hidden=false;
+  [modelos,guardados]=await Promise.all([cargarModelos(),fetch('api/precios?t='+Date.now()).then(r=>r.json()).catch(()=>({}))]);
+  pintar();marcar();
+}
+
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();$('loginBtn').disabled=true;$('loginMsg').className='msg';$('loginMsg').textContent='';
+  try{await post('api/login',{clave:$('clave').value});clave=$('clave').value;sessionStorage.setItem('zeloa-clave',clave);await abrirPanel()}
+  catch(err){$('loginMsg').className='msg err';$('loginMsg').textContent=err.message}
+  finally{$('loginBtn').disabled=false}
+};
+
+$('lista').addEventListener('input',e=>{const i=e.target;if(i.tagName!=='INPUT')return;const d=i.value.replace(/\D/g,'').slice(0,9);i.value=fmt(d);marcar()});
+$('buscar').addEventListener('input',()=>{document.querySelectorAll('#lista .row').forEach(r=>{const m=modelos.find(x=>x.id===r.dataset.id);const q=$('buscar').value.trim().toLowerCase();r.hidden=q&&!(m.n+' '+m.c).toLowerCase().includes(q)})});
+
+$('guardar').onclick=async()=>{
+  $('guardar').disabled=true;$('estado').className='state';$('estado').textContent='Guardando…';
+  try{const j=await post('api/precios',{clave,precios:valores()});guardados=j.precios;marcar();$('estado').className='state ok';$('estado').textContent='✓ Precios guardados'}
+  catch(err){$('estado').className='state err';$('estado').textContent=err.message;$('guardar').disabled=false;if(/Clave/.test(err.message)){sessionStorage.removeItem('zeloa-clave')}}
+};
+$('salir').onclick=()=>{sessionStorage.removeItem('zeloa-clave');location.reload()};
+$('ver').onclick=()=>open('./','_blank');
+addEventListener('beforeunload',e=>{if(!$('guardar').disabled){e.preventDefault();e.returnValue=''}});
+
+if(clave){post('api/login',{clave}).then(abrirPanel).catch(()=>{sessionStorage.removeItem('zeloa-clave')})}
+</script>
+</body>
+</html>
