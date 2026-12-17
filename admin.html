@@ -119,7 +119,7 @@ input{font:inherit;color:var(--choc)}
     <div id="lista"></div>
   </main>
   <main id="vStock" hidden>
-    <p class="intro">Cargá cuántos pares tenés de cada talle y tocá <b>Guardar stock</b>. Cuando vendas, tocá <b>Vendí</b> en el modelo y elegí el talle: se descuenta solo. En la web, un talle en 0 aparece como «sin stock». Si dejás un modelo vacío, la web lo muestra como siempre.</p>
+    <p class="intro">Cargá cuántos pares (o unidades, en mochilas y carteras) tenés de cada talle y tocá <b>Guardar stock</b>. Cuando vendas, tocá <b>Vendí</b> en el modelo y elegí el talle: se descuenta solo. En la web, un talle en 0 aparece como «sin stock». Si dejás un modelo vacío, la web lo muestra como siempre.</p>
     <input class="search" id="buscarS" type="search" placeholder="Buscar modelo…" aria-label="Buscar modelo">
     <div id="listaS"></div>
   </main>
@@ -162,9 +162,14 @@ async function cargarModelos(){
   const re=/\{id:'(\d{2})',n:'([^']*)',c:'([^']*)'[^}]*?\}/g; let m; const out=[];
   while((m=re.exec(html))){const t=/t:\[(\d+),(\d+)\]/.exec(m[0]);
     const tal=t?Array.from({length:t[2]-t[1]+1},(_,k)=>String(+t[1]+k)):['u'];
-    out.push({id:m[1],n:m[2],c:m[3],p:/p:1/.test(m[0]),tal})}
+    out.push({id:m[1],n:m[2],c:m[3],p:/p:1/.test(m[0]),b:/b:1/.test(m[0]),tal})}
   return out;
 }
+
+// Zapatillas, Pantuflas y Mochilas y carteras, cada grupo con su título
+const GR=[['Zapatillas',m=>!m.p&&!m.b],['Pantuflas',m=>m.p],['Mochilas y carteras',m=>m.b]];
+const grupos=fila=>GR.map(([t,f])=>{const l=modelos.filter(f);return l.length?`<div class="group">${t}</div>${l.map(fila).join('')}`:''}).join('');
+const uni=(m,n)=>m.b?(n===1?'1 unidad':n+' unidades'):(n===1?'1 par':n+' pares');
 
 function pintar(){
   const q=$('buscar').value.trim().toLowerCase();
@@ -173,8 +178,7 @@ function pintar(){
     <div><b>${esc(m.n)}</b><span>${esc(m.c)} · Z${m.id}</span></div>
     <label>$<input inputmode="numeric" data-id="${m.id}" value="${fmt(guardados[m.id])}" placeholder="A consultar" aria-label="Precio de ${esc(m.n)}"></label>
   </div>`;
-  const z=modelos.filter(m=>!m.p), p=modelos.filter(m=>m.p);
-  $('lista').innerHTML=`<div class="group">Zapatillas</div>${z.map(fila).join('')}${p.length?`<div class="group">Pantuflas</div>${p.map(fila).join('')}`:''}`;
+  $('lista').innerHTML=grupos(fila);
 }
 
 const valores=()=>{const o={};document.querySelectorAll('#lista input').forEach(i=>{const v=i.value.replace(/\D/g,'');if(v)o[i.dataset.id]=v});return o};
@@ -220,20 +224,19 @@ document.querySelector('.tabs').onclick=e=>{
 };
 
 // ===== Stock =====
-const nomT=t=>t==='u'?'Pares':'T. '+t;
+const nomT=(t,m)=>t==='u'?(m&&m.b?'Unidades':'Pares'):'T. '+t;
 const cant=(id,t)=>stock[id]&&typeof stock[id][t]==='number'?stock[id][t]:null;
 const total=m=>{let s=0,any=false;m.tal.forEach(t=>{const v=cant(m.id,t);if(v!==null){s+=v;any=true}});return any?s:null};
-const totTxt=m=>{const s=total(m);return s===null?'Stock sin cargar':s===0?'Sin stock':s===1?'1 par':s+' pares'};
+const totTxt=m=>{const s=total(m);return s===null?'Stock sin cargar':s===0?'Sin stock':uni(m,s)};
 function pintarS(){
   const q=$('buscarS').value.trim().toLowerCase();
   const fila=m=>`<div class="srow" data-id="${m.id}" ${q&&!(m.n+' '+m.c).toLowerCase().includes(q)?'hidden':''}>
     <div class="top"><img src="img/${m.id}-t.webp" alt="">
       <div><b>${esc(m.n)}</b><span class="tot ${total(m)===0?'cero':''}">${totTxt(m)} · Z${m.id}</span></div>
       <button class="vendi" data-vendi="${m.id}" ${total(m)?'':'disabled'}>Vendí</button></div>
-    <div class="tal">${m.tal.map(t=>{const v=cant(m.id,t);return `<label class="${v===0?'cero':''}">${nomT(t)}<input inputmode="numeric" data-id="${m.id}" data-t="${t}" value="${v===null?'':v}" placeholder="–" aria-label="${esc(m.n)}, ${t==='u'?'pares':'talle '+t}"></label>`}).join('')}</div>
+    <div class="tal">${m.tal.map(t=>{const v=cant(m.id,t);return `<label class="${v===0?'cero':''}">${nomT(t,m)}<input inputmode="numeric" data-id="${m.id}" data-t="${t}" value="${v===null?'':v}" placeholder="–" aria-label="${esc(m.n)}, ${t==='u'?(m.b?'unidades':'pares'):'talle '+t}"></label>`}).join('')}</div>
   </div>`;
-  const z=modelos.filter(m=>!m.p), p=modelos.filter(m=>m.p);
-  $('listaS').innerHTML=`<div class="group">Zapatillas</div>${z.map(fila).join('')}${p.length?`<div class="group">Pantuflas</div>${p.map(fila).join('')}`:''}`;
+  $('listaS').innerHTML=grupos(fila);
 }
 const valoresS=()=>{const o={};document.querySelectorAll('#listaS input').forEach(i=>{if(i.value==='')return;(o[i.dataset.id]=o[i.dataset.id]||{})[i.dataset.t]=+i.value});return o};
 function marcarS(){
@@ -284,7 +287,7 @@ async function cargarVentas(){
   $('listaV').innerHTML='<p class="empty">Cargando…</p>';
   try{const j=await post('api/ventas',{clave});
     $('listaV').innerHTML=j.ventas.length?j.ventas.map(v=>{const m=modelos.find(x=>x.id===v.id)||{n:'Z'+v.id};const d=new Date(v.fecha);
-      return `<div class="venta"><img src="img/${v.id}-t.webp" alt=""><div><b>${esc(m.n)}</b><span>${v.talle==='u'?'1 par':'Talle '+v.talle}</span></div><time>${d.toLocaleDateString('es-AR',{day:'numeric',month:'short'})}<br>${d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</time></div>`}).join(''):'<p class="empty">Todavía no anotaste ventas.</p>'}
+      return `<div class="venta"><img src="img/${v.id}-t.webp" alt=""><div><b>${esc(m.n)}</b><span>${v.talle==='u'?uni(m,1):'Talle '+v.talle}</span></div><time>${d.toLocaleDateString('es-AR',{day:'numeric',month:'short'})}<br>${d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</time></div>`}).join(''):'<p class="empty">Todavía no anotaste ventas.</p>'}
   catch(err){$('listaV').innerHTML=`<p class="empty">${esc(err.message)}</p>`}
 }
 
