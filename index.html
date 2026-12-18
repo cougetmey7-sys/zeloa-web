@@ -387,6 +387,23 @@ const M = [
  {id:'32',n:'Mochila Gris',c:'Gris con base azul',t:null,ac:'#7A7F86',b:1},
  {id:'33',n:'Mochila Acolchada',c:'Azul petróleo',t:null,ac:'#3F7FA6',b:1},
  {id:'34',n:'Cartera Hebilla',c:'Negra símil cuero con hebillas',t:null,ac:'#3a2820',b:1},
+ {id:'35',n:'Runner Sport Negra',c:'Negra con franjas blancas',s:[34,35,36,39,40,42],ac:'#333'},
+ {id:'36',n:'Runner Boost',c:'Negra con suela blanca',s:[39,40,42],ac:'#444'},
+ {id:'37',n:'Terrace Crema',c:'Crema, negra y beige',s:[34,36,37,38],ac:'#B8946A'},
+ {id:'38',n:'Skate Caramelo',c:'Negra con suela caramelo',s:[34,37,39],ac:'#A86A2C'},
+ {id:'39',n:'Skate Plataforma',c:'Negra con suela blanca',s:[39],ac:'#333'},
+ {id:'40',n:'Terrace Negra',c:'Negra y crema con suela de goma',s:[34,35],ac:'#A87A4A'},
+ {id:'41',n:'Terrace Hueso',c:'Blanco hueso y gris',s:[34,35],ac:'#9A8F80'},
+ {id:'42',n:'Chunky Chocolate',c:'Chocolate, blanca y crema',s:[34],ac:'#5A3426'},
+ {id:'43',n:'Court Blanca',c:'Blanca total',s:[34,35],ac:'#9AA4AA'},
+ {id:'44',n:'Ojota Lavanda',c:'Celeste lavanda',t:null,ac:'#8FA3E0',o:1},
+ {id:'45',n:'Ojota Gris',c:'Gris con franjas blancas',t:null,ac:'#6E7378',o:1},
+ {id:'46',n:'Pantufla Azul',c:'Azul con detalle marrón',t:null,tu:'41/42',ac:'#2F4C6E',p:1},
+ {id:'47',n:'Pantufla Bordó',c:'Bordó con detalle marrón',t:null,tu:'41/42',ac:'#7A1E2C',p:1},
+ {id:'48',n:'Pantufla Verde',c:'Verde salvia de corderoy',t:null,tu:'41/42',ac:'#8A9A6E',p:1},
+ {id:'49',n:'Pantufla Naranja',c:'Naranja de corderoy',t:null,tu:'41 al 44',ac:'#D07A3A',p:1},
+ {id:'50',n:'Pantufla Azul Corderoy',c:'Azul de corderoy',t:null,tu:'41/42',ac:'#4A6A90',p:1},
+ {id:'51',n:'Pantufla Gris',c:'Gris oscuro de corderoy',t:null,tu:'38 al 42',ac:'#4A4A4A',p:1},
 ];
 // ===== PRECIOS =====
 // Los precios los carga Zoe en el panel /admin (con clave) y se leen de /api/precios.
@@ -395,14 +412,18 @@ const PRECIOS = {
  '00':'', '01':'', '02':'', '03':'', '04':'', '05':'', '06':'', '07':'', '08':'', '09':'',
  '10':'', '11':'', '12':'', '13':'', '14':'', '15':'', '16':'', '17':'', '18':'', '19':'',
  '20':'', '21':'', '22':'', '23':'', '24':'',
- '25':'', '26':'', '27':'', '28':'', '29':'', '30':'', '31':'', '32':'', '33':'', '34':''
+ '25':'', '26':'', '27':'', '28':'', '29':'', '30':'', '31':'', '32':'', '33':'', '34':'',
+ '35':'', '36':'', '37':'', '38':'', '39':'', '40':'', '41':'', '42':'', '43':'', '44':'', '45':'', '46':'', '47':'', '48':'', '49':'', '50':'', '51':''
 };
 const API = /github\.io$/.test(location.hostname) ? 'https://zeloa-store.up.railway.app' : '';
 let sheet={};
 let stk={};
 // Stock que carga Zoe en el panel. null = sin cargar (se muestra como siempre).
-const stockDe=(m,s)=>{const o=stk[m.id];if(!o)return null;const v=o[m.t?String(s):'u'];return typeof v==='number'?v:null};
-const tallesDe=m=>m.t?[...Array(m.t[1]-m.t[0]+1)].map((_,k)=>m.t[0]+k):['u'];
+// Talles del modelo: lista exacta (s) o rango (t). null = sin talles.
+const L=m=>m.s||(m.t?[...Array(m.t[1]-m.t[0]+1)].map((_,k)=>m.t[0]+k):null);
+const lst=a=>a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:String(a[0]);
+const stockDe=(m,s)=>{const o=stk[m.id];if(!o)return null;const v=o[L(m)?String(s):'u'];return typeof v==='number'?v:null};
+const tallesDe=m=>L(m)||['u'];
 const agotado=m=>{const v=tallesDe(m).map(s=>stockDe(m,s));return v.every(x=>x===0)};
 let local={};
 const priceOf = m=>{const v=(local[m.id]||sheet[m.id]||PRECIOS[m.id]||'');return String(v).replace(/\D/g,'')};
@@ -411,7 +432,7 @@ const H = M.filter(m=>m.h);
 const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fotoURL = m=>{try{return new URL('foto/'+m.id+'.jpg',location.href).href}catch(e){return ''}};
 const waLink = (m,t)=>'https://wa.me/'+WA+'?text='+encodeURIComponent('¡Hola Zelöa! Quiero consultar por el modelo '+m.n+' (código Z'+m.id+', '+m.c.toLowerCase()+')'+(t&&t!=='u'?' en talle '+t:'')+'. ¿Tienen stock'+(precio(m)?'? Vi que sale '+precio(m)+'.':' y qué precio tiene?')+(fotoURL(m)?'\n\nFoto del producto: '+fotoURL(m):''));
-const talles = m=>m.t?m.t[0]+' al '+m.t[1]:'A confirmar';
+const talles = m=>m.s?lst(m.s):m.t?m.t[0]+' al '+m.t[1]:m.tu||'A confirmar';
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = ()=>matchMedia('(max-width:820px),(max-aspect-ratio:1/1)').matches;
 const $ = id=>document.getElementById(id);
@@ -547,22 +568,22 @@ setTimeout(startIntro,4000);
 addEventListener('resize',fitGiant);
 
 // ===== Catálogo =====
-const types=[['all','Todo'],['z','Zapatillas'],['p','Pantuflas'],['b','Mochilas y carteras']];
-const tipo=m=>m.b?'b':m.p?'p':'z';
+const types=[['all','Todo'],['z','Zapatillas'],['p','Pantuflas'],['o','Ojotas'],['b','Mochilas y carteras']];
+const tipo=m=>m.b?'b':m.o?'o':m.p?'p':'z';
 let fType='all', fSize=null;
 const picked={};
 $('types').innerHTML=types.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${k===fType}">${l}</button>`).join('');
 $('sizes').innerHTML=[...Array(10)].map((_,k)=>`<button class="chip" data-s="${34+k}" aria-pressed="false">${34+k}</button>`).join('');
 const render=()=>{
-  const list=M.filter(m=>(fType==='all'||tipo(m)===fType)&&(!fSize||(m.t&&fSize>=m.t[0]&&fSize<=m.t[1]&&stockDe(m,fSize)!==0)));
+  const list=M.filter(m=>(fType==='all'||tipo(m)===fType)&&(!fSize||(L(m)&&L(m).includes(fSize)&&stockDe(m,fSize)!==0)));
   $('count').textContent=list.length+(list.length===1?' modelo':' modelos');
   $('grid').innerHTML=list.length?list.map(m=>{
     if(picked[m.id]&&stockDe(m,picked[m.id])===0)picked[m.id]=null;
-    const sel=picked[m.id]||(fSize&&m.t?fSize:null);
+    const sel=picked[m.id]||(fSize&&L(m)?fSize:null);
     const ag=agotado(m);
-    const sizes=m.t?[...Array(m.t[1]-m.t[0]+1)].map((_,k)=>m.t[0]+k).map(s=>stockDe(m,s)===0?`<button class="out" disabled aria-label="Talle ${s}, sin stock" title="Sin stock">${s}</button>`:`<button data-m="${m.id}" data-t="${s}" aria-pressed="${s===sel}" aria-label="Talle ${s}">${s}</button>`).join(''):m.b?'':'<span class="na">Talles a confirmar</span>';
+    const sizes=L(m)?L(m).map(s=>stockDe(m,s)===0?`<button class="out" disabled aria-label="Talle ${s}, sin stock" title="Sin stock">${s}</button>`:`<button data-m="${m.id}" data-t="${s}" aria-pressed="${s===sel}" aria-label="Talle ${s}">${s}</button>`).join(''):m.b?'':m.tu?'<span class="na">Talle '+esc(m.tu)+'</span>':'<span class="na">Talles a confirmar</span>';
     return `<article class="card${ag?' agot':''}" style="--c:${m.ac}">
-      <div class="pic${m.b?' alta':''}"><img src="img/${m.id}-t.webp" alt="${esc(m.n)}, ${esc(m.c)}" loading="lazy"></div>
+      <div class="pic${m.b||m.o||m.tu?' alta':''}"><img src="img/${m.id}-t.webp" alt="${esc(m.n)}, ${esc(m.c)}" loading="lazy"></div>
       <h3>${esc(m.n)}</h3><p class="col">${esc(m.c)}${m.t?' · Talles '+m.t[0]+' al '+m.t[1]:''}</p>
       <div class="sz">${sizes}</div>
       <p class="price">${ag?'<span class="agot">Sin stock por ahora</span>':precio(m)?esc(precio(m)):'Precio <span>a consultar</span>'}</p>

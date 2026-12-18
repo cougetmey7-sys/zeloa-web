@@ -161,13 +161,14 @@ async function cargarModelos(){
   const html=await (await fetch('./?m='+Date.now())).text();
   const re=/\{id:'(\d{2})',n:'([^']*)',c:'([^']*)'[^}]*?\}/g; let m; const out=[];
   while((m=re.exec(html))){const t=/t:\[(\d+),(\d+)\]/.exec(m[0]);
-    const tal=t?Array.from({length:t[2]-t[1]+1},(_,k)=>String(+t[1]+k)):['u'];
-    out.push({id:m[1],n:m[2],c:m[3],p:/p:1/.test(m[0]),b:/b:1/.test(m[0]),tal})}
+    const sl=/s:\[([\d,]+)\]/.exec(m[0]);
+    const tal=sl?sl[1].split(','):t?Array.from({length:t[2]-t[1]+1},(_,k)=>String(+t[1]+k)):['u'];
+    out.push({id:m[1],n:m[2],c:m[3],p:/p:1/.test(m[0]),b:/b:1/.test(m[0]),o:/o:1/.test(m[0]),tal})}
   return out;
 }
 
-// Zapatillas, Pantuflas y Mochilas y carteras, cada grupo con su título
-const GR=[['Zapatillas',m=>!m.p&&!m.b],['Pantuflas',m=>m.p],['Mochilas y carteras',m=>m.b]];
+// Zapatillas, Pantuflas, Ojotas y Mochilas y carteras, cada grupo con su título
+const GR=[['Zapatillas',m=>!m.p&&!m.b&&!m.o],['Pantuflas',m=>m.p],['Ojotas',m=>m.o],['Mochilas y carteras',m=>m.b]];
 const grupos=fila=>GR.map(([t,f])=>{const l=modelos.filter(f);return l.length?`<div class="group">${t}</div>${l.map(fila).join('')}`:''}).join('');
 const uni=(m,n)=>m.b?(n===1?'1 unidad':n+' unidades'):(n===1?'1 par':n+' pares');
 
