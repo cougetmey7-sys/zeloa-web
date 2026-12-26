@@ -167,8 +167,8 @@ async function cargarModelos(){
   return out;
 }
 
-// Zapatillas, Pantuflas, Ojotas y Mochilas y carteras, cada grupo con su título
-const GR=[['Zapatillas',m=>!m.p&&!m.b&&!m.o],['Pantuflas',m=>m.p],['Ojotas',m=>m.o],['Mochilas y carteras',m=>m.b]];
+// Zapatillas, Ojotas, Pantuflas y Carteras y mochilas, cada grupo con su título
+const GR=[['Zapatillas',m=>!m.p&&!m.b&&!m.o],['Ojotas',m=>m.o],['Pantuflas',m=>m.p],['Carteras y mochilas',m=>m.b]];
 const grupos=fila=>GR.map(([t,f])=>{const l=modelos.filter(f);return l.length?`<div class="group">${t}</div>${l.map(fila).join('')}`:''}).join('');
 const uni=(m,n)=>m.b?(n===1?'1 unidad':n+' unidades'):(n===1?'1 par':n+' pares');
 
