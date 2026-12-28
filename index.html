@@ -391,6 +391,27 @@ const M = [
  {id:'57',n:'Court Rosa',c:'Crema con detalles rosa',t:[34,39],ac:'#D0708A'},
  {id:'58',n:'Skate Clásica',c:'Negra con cordones y suela blancos',t:[38,43],ac:'#333'},
  {id:'59',n:'Runner Dúo',c:'Negra, blanca y gris',t:[41,43],ac:'#333'},
+ {id:'60',n:'Trail Roja',c:'Negra con detalles rojos',s:[38],ac:'#C8202E'},
+ {id:'61',n:'Terrace Blanca',c:'Blanca y negra con puntera gris',s:[38,39],ac:'#2F6FC0'},
+ {id:'63',n:'Runner Gris',c:'Gris con suela blanca',t:[38,43],ac:'#8A9096'},
+ {id:'64',n:'Runner Noche',c:'Negra total',t:[38,43],ac:'#333'},
+ {id:'65',n:'Fútbol 90 Azul',c:'Azul y plateada con suela caramelo',t:[38,43],ac:'#1F4AA0'},
+ {id:'66',n:'Fútbol 90 Negra',c:'Negra y blanca',t:[38,43],ac:'#333'},
+ {id:'67',n:'Fútbol 90 Blanca',c:'Blanca con puntera negra',t:[38,43],ac:'#333'},
+ {id:'68',n:'Chunky Rosa',c:'Blanca, rosa y durazno',t:[34,39],ac:'#E0909E'},
+ {id:'69',n:'Urban Azul',c:'Gris oscuro, negra y azul',t:[38,43],ac:'#1E8FE0'},
+ {id:'70',n:'Urban Negra',c:'Negra y blanca',t:[38,43],ac:'#333'},
+ {id:'71',n:'Urban Camel',c:'Marrón camel',t:[34,39],ac:'#B06A28'},
+ {id:'72',n:'Runner Arena',c:'Beige y blanca',t:[34,39],ac:'#B8A888'},
+ {id:'73',n:'Urban Animal Print',c:'Crema con animal print',t:[34,39],ac:'#A8682A'},
+ {id:'74',n:'Runner Nieve',c:'Blanca con franjas plateadas',t:[34,39],ac:'#9A9A96'},
+ {id:'75',n:'Urban Tricolor',c:'Negra, gris y blanca',t:[38,43],ac:'#555'},
+ {id:'76',n:'Retro Naranja',c:'Blanca, gris y negra con detalle naranja',t:[38,43],ac:'#E8742A'},
+ {id:'77',n:'Retro Noche',c:'Negra con borde naranja',t:[38,43],ac:'#B5703A'},
+ {id:'78',n:'Skate Blanca',c:'Blanca y gris con suela caramelo',t:[38,43],ac:'#A8522A'},
+ {id:'79',n:'Skate Gris',c:'Gris con detalle blanco',s:[40],ac:'#8E8A88'},
+ {id:'80',n:'Skate Beige',c:'Beige y crema con franja negra',s:[39],ac:'#8C7C6E'},
+ {id:'62',n:'Borcego Negro',c:'Negro con plataforma y cordones',s:[38],ac:'#333',g:1},
  {id:'44',n:'Ojota Lavanda',c:'Celeste lavanda',t:null,ac:'#8FA3E0',o:1},
  {id:'45',n:'Ojota Gris',c:'Gris con franjas blancas',t:null,ac:'#6E7378',o:1},
  {id:'56',n:'Ojota Menta',c:'Verde menta y gris',s:[34,35],ac:'#7DB89A',o:1},
@@ -422,7 +443,9 @@ const PRECIOS = {
  '20':'', '21':'', '22':'', '23':'', '24':'',
  '25':'', '26':'', '27':'', '28':'', '29':'', '30':'', '31':'', '32':'', '33':'', '34':'',
  '35':'', '36':'', '37':'', '38':'', '39':'', '40':'', '41':'', '42':'', '43':'', '44':'', '45':'', '46':'', '47':'', '48':'', '49':'', '50':'', '51':'',
- '52':'', '53':'', '54':'', '55':'', '56':'', '57':'', '58':'', '59':''
+ '52':'', '53':'', '54':'', '55':'', '56':'', '57':'', '58':'', '59':'',
+ '60':'', '61':'', '62':'', '63':'', '64':'', '65':'', '66':'', '67':'', '68':'', '69':'', '70':'',
+ '71':'', '72':'', '73':'', '74':'', '75':'', '76':'', '77':'', '78':'', '79':'', '80':''
 };
 const API = /github\.io$/.test(location.hostname) ? 'https://zeloa-store.up.railway.app' : '';
 let sheet={};
@@ -577,8 +600,8 @@ setTimeout(startIntro,4000);
 addEventListener('resize',fitGiant);
 
 // ===== Catálogo =====
-const types=[['all','Todo'],['z','Zapatillas'],['o','Ojotas'],['p','Pantuflas'],['b','Carteras y mochilas']];
-const tipo=m=>m.b?'b':m.o?'o':m.p?'p':'z';
+const types=[['all','Todo'],['z','Zapatillas'],['g','Borcegos'],['o','Ojotas'],['p','Pantuflas'],['b','Carteras y mochilas']];
+const tipo=m=>m.b?'b':m.o?'o':m.p?'p':m.g?'g':'z';
 let fType='all', fSize=null;
 const picked={};
 $('types').innerHTML=types.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${k===fType}">${l}</button>`).join('');
@@ -592,7 +615,7 @@ const render=()=>{
     const ag=agotado(m);
     const sizes=L(m)?L(m).map(s=>stockDe(m,s)===0?`<button class="out" disabled aria-label="Talle ${s}, sin stock" title="Sin stock">${s}</button>`:`<button data-m="${m.id}" data-t="${s}" aria-pressed="${s===sel}" aria-label="Talle ${s}">${s}</button>`).join(''):m.b?'':m.tu?'<span class="na">Talle '+esc(m.tu)+'</span>':'<span class="na">Talles a confirmar</span>';
     return `<article class="card${ag?' agot':''}" style="--c:${m.ac}">
-      <div class="pic${m.b||m.o||m.tu?' alta':''}"><img src="img/${m.id}-t.webp" alt="${esc(m.n)}, ${esc(m.c)}" loading="lazy"></div>
+      <div class="pic${m.b||m.o||m.g||m.tu?' alta':''}"><img src="img/${m.id}-t.webp" alt="${esc(m.n)}, ${esc(m.c)}" loading="lazy"></div>
       <h3>${esc(m.n)}</h3><p class="col">${esc(m.c)}${m.t?' · Talles '+m.t[0]+' al '+m.t[1]:''}</p>
       <div class="sz">${sizes}</div>
       <p class="price">${ag?'<span class="agot">Sin stock por ahora</span>':precio(m)?esc(precio(m)):'Precio <span>a consultar</span>'}</p>
